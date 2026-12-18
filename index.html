@@ -1,46 +1,11 @@
 
-# ============================================
-# SUMMIFY AI - PROFESSIONAL TEXT SUMMARIZER
-# Python + Flask + Hugging Face BART
-# ============================================
-
-# Install:
-# pip install flask transformers==4.57.1 sentencepiece torch
-
-from flask import Flask, request, jsonify, render_template_string
-from transformers import pipeline
-
-app = Flask(__name__)
-
-# ============================================
-# LOAD AI MODEL
-# ============================================
-
-print("Loading BART AI Model...")
-
-summarizer = pipeline(
-    "summarization",
-    model="facebook/bart-large-cnn"
-)
-
-print("AI Model Loaded Successfully!")
-
-
-# ============================================
-# HTML + CSS + JAVASCRIPT
-# ============================================
-
-HTML_PAGE = """
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Summify AI | Smart Text Summarizer</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>Textify AI | Smart Summarizer</title>
 
 <style>
 
@@ -48,511 +13,431 @@ HTML_PAGE = """
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
 }
 
 body {
-    font-family: 'Inter', sans-serif;
-    background: #080b18;
+    background: #090d1d;
     color: white;
     min-height: 100vh;
 }
 
-body::before {
-    content: "";
-    position: fixed;
-    width: 500px;
-    height: 500px;
-    background: #5b4bff;
-    filter: blur(180px);
-    opacity: 0.25;
-    top: -150px;
-    left: -150px;
-    z-index: -1;
-}
-
-body::after {
-    content: "";
-    position: fixed;
-    width: 450px;
-    height: 450px;
-    background: #00b8d9;
-    filter: blur(180px);
-    opacity: 0.15;
-    bottom: -150px;
-    right: -100px;
-    z-index: -1;
-}
+/* NAVBAR */
 
 .navbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 22px 8%;
+    background: rgba(255,255,255,0.03);
     border-bottom: 1px solid rgba(255,255,255,0.08);
 }
 
 .logo {
-    font-size: 23px;
-    font-weight: 800;
+    font-size: 25px;
+    font-weight: bold;
+    color: #8b9cff;
 }
 
 .logo span {
-    color: #8b7cff;
+    color: white;
 }
 
 .nav-tag {
-    color: #b5aaff;
-    background: rgba(139,124,255,0.12);
-    border: 1px solid rgba(139,124,255,0.3);
-    padding: 8px 15px;
-    border-radius: 30px;
-    font-size: 12px;
+    color: #a5b4fc;
+    border: 1px solid #454c83;
+    padding: 8px 16px;
+    border-radius: 25px;
+    font-size: 13px;
 }
+
+/* HERO */
 
 .hero {
     text-align: center;
-    padding: 65px 20px 40px;
-}
-
-.badge {
-    display: inline-block;
-    background: rgba(139,124,255,0.13);
-    border: 1px solid rgba(139,124,255,0.3);
-    color: #b9aeff;
-    padding: 9px 17px;
-    border-radius: 30px;
-    font-size: 12px;
-    margin-bottom: 25px;
+    padding: 65px 20px 35px;
 }
 
 .hero h1 {
-    font-size: clamp(34px, 6vw, 58px);
-    font-weight: 800;
-    letter-spacing: -2px;
-    line-height: 1.15;
+    font-size: clamp(32px, 5vw, 52px);
     margin-bottom: 18px;
-}
-
-.gradient-text {
-    background: linear-gradient(90deg, #a99bff, #45d9ff);
+    background: linear-gradient(90deg, #8b9cff, #d5a6ff);
     -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: transparent;
 }
 
 .hero p {
-    color: #929bb5;
-    font-size: 15px;
-    line-height: 1.8;
-    max-width: 570px;
-    margin: auto;
+    color: #a8b0c8;
+    font-size: 16px;
+    line-height: 1.7;
 }
 
-.main-container {
+.hero-icon {
+    font-size: 38px;
+    margin-bottom: 15px;
+}
+
+/* MAIN CONTAINER */
+
+.container {
     width: 90%;
-    max-width: 1100px;
-    margin: 25px auto 70px;
+    max-width: 900px;
+    margin: 20px auto 60px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 30px;
+    border-radius: 22px;
+    box-shadow: 0 15px 60px rgba(0,0,0,0.3);
 }
 
-.workspace {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 22px;
-}
+/* LABEL */
 
-.card {
-    background: rgba(20,25,48,0.85);
-    border: 1px solid rgba(255,255,255,0.09);
-    border-radius: 20px;
-    padding: 25px;
-    backdrop-filter: blur(20px);
-    box-shadow: 0 15px 45px rgba(0,0,0,0.2);
-}
-
-.card-header {
+.label {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: 15px;
+    font-weight: 600;
 }
 
-.card-header h2 {
-    font-size: 17px;
+.label small {
+    color: #9ba6c5;
+    font-weight: normal;
 }
 
-.small-label {
-    color: #8792af;
-    font-size: 12px;
-}
+/* TEXTAREA */
 
 textarea {
     width: 100%;
-    height: 270px;
+    min-height: 190px;
     resize: vertical;
-    border: 1px solid rgba(255,255,255,0.1);
-    background: #0c1125;
-    border-radius: 13px;
-    padding: 18px;
+    background: #11182d;
+    border: 1px solid #303b60;
+    border-radius: 14px;
+    padding: 20px;
     color: white;
-    font-family: inherit;
-    font-size: 14px;
-    line-height: 1.8;
+    font-size: 15px;
     outline: none;
-    transition: 0.3s;
+    line-height: 1.7;
 }
 
 textarea:focus {
-    border-color: #8875ff;
-    box-shadow: 0 0 0 3px rgba(136,117,255,0.12);
+    border-color: #8295ff;
+    box-shadow: 0 0 15px rgba(110,130,255,0.15);
 }
 
 textarea::placeholder {
-    color: #626d89;
+    color: #78839f;
 }
 
-.word-counter {
+/* INFO */
+
+.info {
     display: flex;
     justify-content: space-between;
-    margin-top: 13px;
-    color: #8993ad;
-    font-size: 12px;
+    color: #929fbc;
+    font-size: 13px;
+    margin: 12px 0 22px;
 }
 
-.primary-btn {
-    width: 100%;
-    padding: 16px;
+/* BUTTONS */
+
+.buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+button {
     border: none;
-    border-radius: 12px;
-    background: linear-gradient(100deg, #7057ff, #397eff);
-    color: white;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    margin-top: 22px;
-    transition: 0.3s;
-}
-
-.primary-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 30px rgba(95,91,255,0.4);
-}
-
-.primary-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
-}
-
-.output-area {
-    min-height: 270px;
-    background: #0c1125;
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 13px;
-    padding: 20px;
-    color: #d5dcf0;
-    font-size: 14px;
-    line-height: 1.9;
-    white-space: pre-wrap;
-}
-
-.empty-state {
-    min-height: 230px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    color: #68738f;
-    gap: 12px;
-}
-
-.empty-icon {
-    font-size: 42px;
-}
-
-.output-actions {
-    display: flex;
-    gap: 12px;
-    margin-top: 18px;
-}
-
-.secondary-btn {
-    flex: 1;
-    padding: 13px;
+    padding: 14px 25px;
     border-radius: 10px;
-    border: 1px solid rgba(139,124,255,0.35);
-    color: #c2baff;
-    background: rgba(139,124,255,0.1);
-    cursor: pointer;
+    font-size: 15px;
     font-weight: 600;
+    cursor: pointer;
     transition: 0.3s;
 }
 
-.secondary-btn:hover {
-    background: rgba(139,124,255,0.23);
+.summarize-btn {
+    flex: 1;
+    background: linear-gradient(90deg, #536dfe, #9b5cff);
+    color: white;
+    box-shadow: 0 5px 20px rgba(100,100,255,0.2);
 }
 
-#status {
+.summarize-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(100,100,255,0.4);
+}
+
+.clear-btn {
+    background: #252d48;
+    color: #cbd5e1;
+}
+
+.clear-btn:hover {
+    background: #36415f;
+}
+
+/* OUTPUT */
+
+.output {
+    margin-top: 35px;
+    padding-top: 25px;
+    border-top: 1px solid #303854;
+}
+
+.output-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.output-heading h3 {
+    font-size: 19px;
+}
+
+.output textarea {
+    min-height: 140px;
+    background: #141e35;
+}
+
+.copy-btn {
+    margin-top: 15px;
+    background: #202d49;
+    color: #aabaff;
+    border: 1px solid #43527a;
+}
+
+.copy-btn:hover {
+    background: #303f63;
+}
+
+/* STATUS */
+
+.status {
     text-align: center;
-    color: #a99bff;
+    color: #a5b4fc;
     margin-top: 18px;
-    font-size: 13px;
-    min-height: 20px;
+    font-size: 14px;
 }
 
-.features {
-    display: grid;
-    grid-template-columns: repeat(3,1fr);
-    gap: 18px;
-    margin-top: 25px;
-}
+/* FOOTER */
 
-.feature {
-    background: rgba(20,25,48,0.7);
-    border: 1px solid rgba(255,255,255,0.08);
-    padding: 20px;
-    border-radius: 15px;
+footer {
     text-align: center;
-}
-
-.feature-icon {
-    font-size: 25px;
-    margin-bottom: 10px;
-}
-
-.feature h3 {
+    padding: 25px;
+    color: #78839f;
     font-size: 13px;
-    margin-bottom: 7px;
+    border-top: 1px solid #202943;
 }
 
-.feature p {
-    color: #8993ad;
-    font-size: 11px;
-    line-height: 1.6;
-}
+/* MOBILE */
 
-.footer {
-    text-align: center;
-    padding: 30px 15px;
-    color: #69738f;
-    border-top: 1px solid rgba(255,255,255,0.08);
-    font-size: 12px;
-}
+@media(max-width: 600px) {
 
-@media(max-width: 750px) {
-
-    .workspace {
-        grid-template-columns: 1fr;
+    .navbar {
+        padding: 18px 5%;
     }
 
-    .features {
-        grid-template-columns: 1fr;
+    .container {
+        padding: 20px;
+        width: 94%;
     }
 
     .hero {
         padding-top: 45px;
     }
 
-    .navbar {
-        padding: 20px 5%;
+    .buttons {
+        flex-direction: column;
     }
 
-    .main-container {
-        width: 94%;
-    }
-
-    .card {
-        padding: 18px;
+    .summarize-btn {
+        width: 100%;
     }
 }
 
 </style>
 </head>
 
-
 <body>
+
+<!-- NAVBAR -->
 
 <nav class="navbar">
 
     <div class="logo">
-        ✦ Summify<span>AI</span>
+        ✦ Textify<span> AI</span>
     </div>
 
     <div class="nav-tag">
-        ✨ AI POWERED
+        ● AI POWERED
     </div>
 
 </nav>
 
 
+<!-- HERO SECTION -->
+
 <section class="hero">
 
-    <div class="badge">
-        ✦ SMART AI TEXT SUMMARIZATION
-    </div>
+    <div class="hero-icon">🧠</div>
 
-    <h1>
-        Turn Long Text Into<br>
-        <span class="gradient-text">Powerful Summaries.</span>
-    </h1>
+    <h1>Summarize Smarter.</h1>
 
     <p>
-        Transform lengthy paragraphs into clear, meaningful
-        summaries using Artificial Intelligence.
-        Save time and understand more.
+        Transform lengthy paragraphs into meaningful summaries.
+        <br>
+        Let Artificial Intelligence do the hard work for you.
     </p>
 
 </section>
 
 
-<main class="main-container">
+<!-- MAIN CONTENT -->
 
-    <div class="workspace">
+<div class="container">
 
-        <div class="card">
+    <div class="label">
+        <span>📝 Enter Your Text</span>
+        <small>Paste your content below</small>
+    </div>
 
-            <div class="card-header">
+    <textarea
+        id="inputText"
+        placeholder="Start typing or paste your long article here..."
+    ></textarea>
 
-                <h2>📝 Input Text</h2>
+    <div class="info">
 
-                <span class="small-label">YOUR CONTENT</span>
+        <span id="wordCount">Words: 0</span>
 
-            </div>
-
-            <textarea
-                id="inputText"
-                placeholder="Paste your long paragraph here..."
-                oninput="updateWordCount()"
-            ></textarea>
-
-            <div class="word-counter">
-
-                <span id="wordCount">0 words</span>
-
-                <span>English supported</span>
-
-            </div>
-
-            <button
-                class="primary-btn"
-                id="summarizeBtn"
-                onclick="generateSummary()"
-            >
-                ✨ Generate AI Summary
-            </button>
-
-        </div>
-
-
-        <div class="card">
-
-            <div class="card-header">
-
-                <h2>⚡ AI Summary</h2>
-
-                <span class="small-label">GENERATED OUTPUT</span>
-
-            </div>
-
-            <div class="output-area" id="outputBox">
-
-                <div class="empty-state">
-
-                    <div class="empty-icon">✧</div>
-
-                    <strong>Your summary will appear here</strong>
-
-                    <span>Enter your text and click Generate</span>
-
-                </div>
-
-            </div>
-
-            <div class="output-actions">
-
-                <button class="secondary-btn" onclick="copySummary()">
-                    📋 Copy
-                </button>
-
-                <button class="secondary-btn" onclick="downloadSummary()">
-                    ⬇ Download
-                </button>
-
-            </div>
-
-        </div>
+        <span>AI Text Summarizer</span>
 
     </div>
 
 
-    <p id="status"></p>
+    <!-- BUTTONS -->
 
+    <div class="buttons">
 
-    <div class="features">
+        <button
+            class="summarize-btn"
+            id="summarizeBtn"
+            onclick="summarizeText()">
 
-        <div class="feature">
-            <div class="feature-icon">🧠</div>
-            <h3>AI Powered</h3>
-            <p>Powered by Facebook BART Large CNN model.</p>
-        </div>
+            ✨ Generate Summary
 
-        <div class="feature">
-            <div class="feature-icon">⚡</div>
-            <h3>Fast Summarization</h3>
-            <p>Convert lengthy content into shorter summaries.</p>
-        </div>
+        </button>
 
-        <div class="feature">
-            <div class="feature-icon">📄</div>
-            <h3>Easy Export</h3>
-            <p>Copy and download your generated summaries.</p>
-        </div>
+        <button
+            class="clear-btn"
+            onclick="clearText()">
+
+            Clear
+
+        </button>
 
     </div>
 
-</main>
+
+    <!-- OUTPUT -->
+
+    <div class="output">
+
+        <div class="output-heading">
+
+            <h3>✨ AI Generated Summary</h3>
+
+            <span>Output</span>
+
+        </div>
+
+        <textarea
+            id="summaryText"
+            placeholder="Your AI-generated summary will appear here..."
+            readonly>
+        </textarea>
+
+        <button
+            class="copy-btn"
+            onclick="copySummary()">
+
+            📋 Copy Summary
+
+        </button>
+
+    </div>
+
+    <div class="status" id="status"></div>
+
+</div>
 
 
-<footer class="footer">
-    © 2026 Summify AI | Built with Python, Flask and Hugging Face
+<!-- FOOTER -->
+
+<footer>
+
+    <p>
+        © 2026 Textify AI | Powered by Artificial Intelligence
+    </p>
+
+    <p style="margin-top:8px">
+        Built with NLP & BART Transformer Model
+    </p>
+
 </footer>
 
 
+<!-- JAVASCRIPT -->
+
 <script>
 
-let currentSummary = "";
+const input = document.getElementById("inputText");
+
+const output = document.getElementById("summaryText");
+
+const statusText = document.getElementById("status");
+
+const button = document.getElementById("summarizeBtn");
 
 
-function updateWordCount() {
+/* WORD COUNTER */
 
-    const text = document.getElementById("inputText").value.trim();
+input.addEventListener("input", function() {
 
-    const count = text ? text.split(/\\s+/).length : 0;
+    let words = input.value.trim();
+
+    let count = words === "" ? 0 : words.split(/\s+/).length;
 
     document.getElementById("wordCount").innerText =
-        count + (count === 1 ? " word" : " words");
+        "Words: " + count;
 
-}
+});
 
 
-async function generateSummary() {
+/* SUMMARIZE FUNCTION */
 
-    const text = document.getElementById("inputText").value;
-    const status = document.getElementById("status");
-    const output = document.getElementById("outputBox");
-    const button = document.getElementById("summarizeBtn");
+async function summarizeText() {
 
-    if (text.trim() === "") {
+    let text = input.value.trim();
 
-        status.innerText = "Please enter some text!";
+    if (!text) {
+
+        alert("Please enter some text!");
+
         return;
 
     }
 
     button.disabled = true;
-    button.innerText = "Generating Summary...";
-    status.innerText = "AI is processing your text...";
-    output.innerText = "Creating your intelligent summary...";
-    currentSummary = "";
+
+    button.innerText = "⏳ Summarizing...";
+
+    statusText.innerText = "AI is analyzing your text...";
+
+    output.value = "";
 
     try {
 
@@ -561,8 +446,7 @@ async function generateSummary() {
             method: "POST",
 
             headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
+                "Content-Type": "application/json"
             },
 
             body: JSON.stringify({
@@ -571,93 +455,77 @@ async function generateSummary() {
 
         });
 
-        const contentType = response.headers.get("content-type") || "";
-
-        if (!contentType.includes("application/json")) {
-
-            throw new Error(
-                "Backend returned HTML instead of JSON. Check Flask server."
-            );
-
-        }
-
         const data = await response.json();
 
         if (!response.ok) {
-
-            throw new Error(data.error || "Summary generation failed.");
-
+            throw new Error(data.error || "Summarization failed");
         }
 
-        currentSummary = data.summary;
-        output.innerText = currentSummary;
-        status.innerText = "✓ Summary generated successfully!";
+        output.value = data.summary;
+
+        statusText.innerText = "✓ Summary generated successfully!";
 
     }
 
     catch(error) {
 
-        output.innerText = "Unable to generate summary.";
-        status.innerText = "Error: " + error.message;
-        console.error(error);
+        statusText.innerText = "Error: " + error.message;
 
     }
 
     finally {
 
         button.disabled = false;
-        button.innerText = "✨ Generate AI Summary";
+
+        button.innerText = "✨ Generate Summary";
 
     }
 
 }
 
 
+/* CLEAR FUNCTION */
+
+function clearText() {
+
+    input.value = "";
+
+    output.value = "";
+
+    document.getElementById("wordCount").innerText = "Words: 0";
+
+    statusText.innerText = "";
+
+}
+
+
+/* COPY FUNCTION */
+
 async function copySummary() {
 
-    if (!currentSummary) {
+    let summary = output.value;
 
-        alert("Please generate a summary first!");
+    if (!summary) {
+
+        alert("No summary available!");
+
         return;
 
     }
 
     try {
 
-        await navigator.clipboard.writeText(currentSummary);
+        await navigator.clipboard.writeText(summary);
+
         alert("Summary copied successfully!");
 
-    } catch(error) {
-
-        alert("Copy failed. Please try again.");
-
     }
 
-}
+    catch(error) {
 
-
-function downloadSummary() {
-
-    if (!currentSummary) {
-
-        alert("Please generate a summary first!");
-        return;
+        alert("Unable to copy summary.");
 
     }
-
-    const blob = new Blob([currentSummary], {
-        type: "text/plain;charset=utf-8"
-    });
-
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "Summify_AI_Summary.txt";
-    link.click();
-
-    URL.revokeObjectURL(url);
 
 }
 
@@ -665,79 +533,3 @@ function downloadSummary() {
 
 </body>
 </html>
-"""
-
-
-# ============================================
-# FLASK HOME ROUTE
-# ============================================
-
-@app.route("/", methods=["GET"])
-def home():
-
-    return render_template_string(HTML_PAGE)
-
-
-# ============================================
-# SUMMARIZATION API
-# ============================================
-
-@app.route("/summarize", methods=["POST"])
-def summarize():
-
-    try:
-
-        data = request.get_json(silent=True)
-
-        if not data:
-
-            return jsonify({
-                "error": "Invalid request. Please enter text."
-            }), 400
-
-        input_text = data.get("text", "")
-
-        if not isinstance(input_text, str) or not input_text.strip():
-
-            return jsonify({
-                "error": "Please enter some text!"
-            }), 400
-
-        if len(input_text.split()) < 30:
-
-            return jsonify({
-                "error": "Please enter at least 30 words."
-            }), 400
-
-        result = summarizer(
-            input_text,
-            max_length=100,
-            min_length=20,
-            do_sample=False,
-            truncation=True
-        )
-
-        return jsonify({
-            "summary": result[0]["summary_text"]
-        })
-
-    except Exception as error:
-
-        print("SUMMARIZATION ERROR:", error)
-
-        return jsonify({
-            "error": str(error)
-        }), 500
-
-
-# ============================================
-# START SERVER
-# ============================================
-
-if __name__ == "__main__":
-
-    app.run(
-        host="127.0.0.1",
-        port=5000,
-        debug=False
-    )
