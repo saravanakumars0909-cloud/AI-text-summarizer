@@ -1,10 +1,21 @@
 
+# ============================================
+# SUMMIFY AI - PROFESSIONAL TEXT SUMMARIZER
+# Python + Flask + Hugging Face BART
+# ============================================
+
+# Install:
+# pip install flask transformers==4.57.1 sentencepiece torch
+
 from flask import Flask, request, jsonify, render_template_string
 from transformers import pipeline
 
 app = Flask(__name__)
 
-# Load AI Model
+# ============================================
+# LOAD AI MODEL
+# ============================================
+
 print("Loading BART AI Model...")
 
 summarizer = pipeline(
@@ -14,6 +25,10 @@ summarizer = pipeline(
 
 print("AI Model Loaded Successfully!")
 
+
+# ============================================
+# HTML + CSS + JAVASCRIPT
+# ============================================
 
 HTML_PAGE = """
 <!DOCTYPE html>
@@ -40,7 +55,6 @@ body {
     background: #080b18;
     color: white;
     min-height: 100vh;
-    overflow-x: hidden;
 }
 
 body::before {
@@ -80,7 +94,6 @@ body::after {
 .logo {
     font-size: 23px;
     font-weight: 800;
-    letter-spacing: -1px;
 }
 
 .logo span {
@@ -164,7 +177,6 @@ body::after {
 
 .card-header h2 {
     font-size: 17px;
-    font-weight: 700;
 }
 
 .small-label {
@@ -217,7 +229,6 @@ textarea::placeholder {
     cursor: pointer;
     margin-top: 22px;
     transition: 0.3s;
-    box-shadow: 0 8px 25px rgba(95,91,255,0.25);
 }
 
 .primary-btn:hover {
@@ -244,7 +255,7 @@ textarea::placeholder {
 }
 
 .empty-state {
-    height: 230px;
+    min-height: 230px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -386,7 +397,7 @@ textarea::placeholder {
 
     <p>
         Transform lengthy paragraphs into clear, meaningful
-        summaries using advanced Artificial Intelligence.
+        summaries using Artificial Intelligence.
         Save time and understand more.
     </p>
 
@@ -409,7 +420,7 @@ textarea::placeholder {
 
             <textarea
                 id="inputText"
-                placeholder="Paste your long paragraph here... Start summarizing with AI."
+                placeholder="Paste your long paragraph here..."
                 oninput="updateWordCount()"
             ></textarea>
 
@@ -424,7 +435,7 @@ textarea::placeholder {
             <button
                 class="primary-btn"
                 id="summarizeBtn"
-                onclick="GenerateSummary()"
+                onclick="generateSummary()"
             >
                 ✨ Generate AI Summary
             </button>
@@ -479,35 +490,21 @@ textarea::placeholder {
     <div class="features">
 
         <div class="feature">
-
             <div class="feature-icon">🧠</div>
-
             <h3>AI Powered</h3>
-
             <p>Powered by Facebook BART Large CNN model.</p>
-
         </div>
 
-
         <div class="feature">
-
             <div class="feature-icon">⚡</div>
-
             <h3>Fast Summarization</h3>
-
             <p>Convert lengthy content into shorter summaries.</p>
-
         </div>
 
-
         <div class="feature">
-
             <div class="feature-icon">📄</div>
-
             <h3>Easy Export</h3>
-
             <p>Copy and download your generated summaries.</p>
-
         </div>
 
     </div>
@@ -516,9 +513,7 @@ textarea::placeholder {
 
 
 <footer class="footer">
-
     © 2026 Summify AI | Built with Python, Flask and Hugging Face
-
 </footer>
 
 
@@ -542,33 +537,22 @@ function updateWordCount() {
 async function generateSummary() {
 
     const text = document.getElementById("inputText").value;
-
     const status = document.getElementById("status");
-
     const output = document.getElementById("outputBox");
-
     const button = document.getElementById("summarizeBtn");
-
 
     if (text.trim() === "") {
 
-        status.innerText = "⚠ Please enter some text first.";
-
+        status.innerText = "Please enter some text!";
         return;
 
     }
 
-
     button.disabled = true;
-
-    button.innerText = "⏳ Generating Summary...";
-
-    status.innerText = "AI is analyzing your content. Please wait...";
-
-    output.innerText = "✨ Creating your intelligent summary...";
-
+    button.innerText = "Generating Summary...";
+    status.innerText = "AI is processing your text...";
+    output.innerText = "Creating your intelligent summary...";
     currentSummary = "";
-
 
     try {
 
@@ -577,7 +561,8 @@ async function generateSummary() {
             method: "POST",
 
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "Accept": "application/json"
             },
 
             body: JSON.stringify({
@@ -586,38 +571,41 @@ async function generateSummary() {
 
         });
 
+        const contentType = response.headers.get("content-type") || "";
 
-        const data = await response.json();
+        if (!contentType.includes("application/json")) {
 
-
-        if (!response.ok) {
-
-            throw new Error(data.error || "Something went wrong.");
+            throw new Error(
+                "Backend returned HTML instead of JSON. Check Flask server."
+            );
 
         }
 
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(data.error || "Summary generation failed.");
+
+        }
 
         currentSummary = data.summary;
-
         output.innerText = currentSummary;
-
-        status.innerText = "✓ Your AI summary is ready!";
-
+        status.innerText = "✓ Summary generated successfully!";
 
     }
 
     catch(error) {
 
         output.innerText = "Unable to generate summary.";
-
-        status.innerText = "⚠ " + error.message;
+        status.innerText = "Error: " + error.message;
+        console.error(error);
 
     }
 
     finally {
 
         button.disabled = false;
-
         button.innerText = "✨ Generate AI Summary";
 
     }
@@ -630,7 +618,6 @@ async function copySummary() {
     if (!currentSummary) {
 
         alert("Please generate a summary first!");
-
         return;
 
     }
@@ -638,7 +625,6 @@ async function copySummary() {
     try {
 
         await navigator.clipboard.writeText(currentSummary);
-
         alert("Summary copied successfully!");
 
     } catch(error) {
@@ -655,11 +641,9 @@ function downloadSummary() {
     if (!currentSummary) {
 
         alert("Please generate a summary first!");
-
         return;
 
     }
-
 
     const blob = new Blob([currentSummary], {
         type: "text/plain;charset=utf-8"
@@ -670,9 +654,7 @@ function downloadSummary() {
     const link = document.createElement("a");
 
     link.href = url;
-
     link.download = "Summify_AI_Summary.txt";
-
     link.click();
 
     URL.revokeObjectURL(url);
@@ -686,22 +668,32 @@ function downloadSummary() {
 """
 
 
-# ==========================================
-# FLASK BACKEND
-# ==========================================
+# ============================================
+# FLASK HOME ROUTE
+# ============================================
 
-@app.route("/")
+@app.route("/", methods=["GET"])
 def home():
 
     return render_template_string(HTML_PAGE)
 
+
+# ============================================
+# SUMMARIZATION API
+# ============================================
 
 @app.route("/summarize", methods=["POST"])
 def summarize():
 
     try:
 
-        data = request.get_json(silent=True) or {}
+        data = request.get_json(silent=True)
+
+        if not data:
+
+            return jsonify({
+                "error": "Invalid request. Please enter text."
+            }), 400
 
         input_text = data.get("text", "")
 
@@ -731,14 +723,16 @@ def summarize():
 
     except Exception as error:
 
+        print("SUMMARIZATION ERROR:", error)
+
         return jsonify({
             "error": str(error)
         }), 500
 
 
-# ==========================================
-# START APPLICATION
-# ==========================================
+# ============================================
+# START SERVER
+# ============================================
 
 if __name__ == "__main__":
 
